@@ -2,10 +2,12 @@ import pino from 'pino';
 
 /**
  * Structured JSON logger. Sensitive fields are redacted wherever they appear.
- * When `destination` is set, output is also written to that file (directory
- * created if needed); otherwise it goes to stdout. Redaction applies either way.
+ * When `socket` (host:port) is set, output is streamed over TCP to that address
+ * and nothing is written on this machine. Otherwise, when `destination` is set,
+ * output is written to that file (directory created if needed); otherwise it
+ * goes to stdout. Redaction applies in every case.
  */
-export function createLogger(level: string, destination?: string) {
+export function createLogger(level: string, destination?: string, socket?: string) {
   const options = {
     level,
     redact: {
@@ -24,6 +26,18 @@ export function createLogger(level: string, destination?: string) {
       censor: '[redacted]',
     },
   };
+  if (socket) {
+    const idx = socket.lastIndexOf(':');
+    const address = socket.slice(0, idx);
+    const port = Number(socket.slice(idx + 1));
+    return pino(
+      options,
+      pino.transport({
+        target: 'pino-socket',
+        options: { address, port, mode: 'tcp', reconnect: true },
+      }),
+    );
+  }
   if (!destination) return pino(options);
   return pino(
     options,

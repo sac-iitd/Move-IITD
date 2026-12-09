@@ -55,6 +55,15 @@ const envSchema = z
       .default('info'),
     /** Optional file path for request/application logs. Empty = stdout only. */
     LOG_FILE: z.string().optional(),
+    /**
+     * Optional host:port to stream logs to over TCP (e.g. 127.0.0.1:9000 through an
+     * `ssh -R` tunnel to a developer laptop). When set, logs are not written on the server.
+     */
+    LOG_SOCKET: z
+      .string()
+      .regex(/^[^:\s]+:\d{1,5}$/, 'LOG_SOCKET must be host:port')
+      .optional()
+      .or(z.literal('')),
 
     DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
 
