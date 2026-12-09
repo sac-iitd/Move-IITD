@@ -155,6 +155,18 @@ export function authRouter(ctx: AppContext) {
           captcha,
           timeoutMs: env.KEBROS_TIMEOUT_MS,
         });
+        // Outcome-only record: no username, password or captcha value is logged.
+        // The account is keyed by a truncated hash so repeated failures can be
+        // counted without writing the Kerberos id in plaintext.
+        req.log.info(
+          {
+            event: 'login_attempt',
+            outcome: result.outcome,
+            ip: req.ip,
+            userHash: hashToken(username).slice(0, 12),
+          },
+          'Kerberos sign-in attempt',
+        );
         if (!result.redirectTo) {
           retry();
           return;

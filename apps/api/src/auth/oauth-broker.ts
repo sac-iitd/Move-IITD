@@ -16,6 +16,14 @@ export interface OAuthForm {
 export interface OAuthSubmitResult {
   /** Absolute callback URL to send the browser to, when the provider accepted the attempt. */
   redirectTo: string | null;
+  /**
+   * Coarse result of the attempt, for logging/abuse-detection only:
+   *  - 'accepted'    provider accepted the credentials and redirected to our callback
+   *  - 'rejected'    provider sent our callback back with an error (bad password/captcha)
+   *  - 'no_redirect' provider did not redirect to our callback at all (misconfig/outage)
+   * It carries no credential material.
+   */
+  outcome: 'accepted' | 'rejected' | 'no_redirect';
 }
 
 const SESSION_COOKIE = /^PHPSESSID=([^;]+)/;
@@ -115,13 +123,13 @@ export async function submitOAuthForm(
     body: body.toString(),
   });
   const location = res.headers.get('location');
-  if (!location) return { redirectTo: null };
+  if (!location) return { redirectTo: null, outcome: 'no_redirect' };
   const absolute = resolveAgainst(input.authorizeUrl, location);
-  if (!absolute.startsWith(input.redirectUri)) return { redirectTo: null };
+  if (!absolute.startsWith(input.redirectUri)) return { redirectTo: null, outcome: 'no_redirect' };
   // A rejected password or captcha comes back as an error on our callback.
   // Ask the person to try again instead of treating it as a cancelled login.
-  if (new URL(absolute).searchParams.has('error')) return { redirectTo: null };
-  return { redirectTo: absolute };
+  if (new URL(absolute).searchParams.has('error')) return { redirectTo: null, outcome: 'rejected' };
+  return { redirectTo: absolute, outcome: 'accepted' };
 }
 
 export function oauthLoginPage(opts: {
