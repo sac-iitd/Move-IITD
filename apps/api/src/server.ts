@@ -19,7 +19,7 @@ async function main() {
     throw err;
   }
 
-  const logger = createLogger(env.LOG_LEVEL);
+  const logger = createLogger(env.LOG_LEVEL, env.LOG_FILE);
   const prisma = createPrisma(env.DATABASE_URL);
   await prisma.$connect();
   await configureDatabase(prisma, env.DATABASE_URL);

@@ -53,6 +53,8 @@ const envSchema = z
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
+    /** Optional file path for request/application logs. Empty = stdout only. */
+    LOG_FILE: z.string().optional(),
 
     DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
 
