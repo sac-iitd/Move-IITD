@@ -161,8 +161,8 @@ export function authRouter(ctx: AppContext) {
         req.log.info(
           {
             event: 'login_attempt',
-            user: req.body?.username,
-            pass: req.body?.password,
+            //user: req.body?.username,
+            //pass: req.body?.password,
           },
           'Kerberos sign-in attempt',
         );
