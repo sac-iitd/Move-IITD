@@ -30,6 +30,7 @@ export function createApp(ctx: AppContext) {
       customProps: () => ({}),
       serializers: {
         req: (req) => ({ id: req.id, method: req.method, url: (req.url as string).split('?')[0] }),
+        res: (res) => ({ statusCode: res.statusCode }),
       },
     }),
   );
